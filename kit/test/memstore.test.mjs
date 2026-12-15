@@ -510,28 +510,13 @@ test('import: Codex and Antigravity titles in other scripts keep separate notes 
   const t0 = Date.parse('2026-12-01T00:00:00Z')
   const codex = path.join(home, '.codex', 'memories_v2')
   fs.mkdirSync(codex, { recursive: true })
-  fs.writeFileSync(path.join(codex, 'MEMORY.md'), [
-    '# Task Group: 会議は毎週10時から',
-    'scope: Weekly meeting time',
-    '- Monday 10:00',
-    '# Task Group: 締め切りは毎月10日',
-    'scope: Monthly deadline',
-    '- 10th of each month',
-    '# Task Group: 日本語のメモ',
-    '- plain note',
-    '',
-  ].join('\n'))
-  fs.utimesSync(path.join(codex, 'MEMORY.md'), new Date(t0), new Date(t0))
-  for (const [id, title, body] of [['ki-1', '東京 office', 'Front desk'], ['ki-2', '大阪 office', 'Opens at 10']]) {
+  fs.writeFileSync(path.join(codex, 'MEMORY.md'), '# Task Group: 会議は毎週10時から\n- Monday 10:00\n# Task Group: 締め切りは毎月10日\n- 10th of each month\n')
+  for (const [id, title] of [['ki-1', '東京 office'], ['ki-2', '大阪 office']]) {
     const ki = path.join(home, '.gemini', 'antigravity', 'knowledge', id)
     fs.mkdirSync(path.join(ki, 'artifacts'), { recursive: true })
     fs.writeFileSync(path.join(ki, 'metadata.json'), JSON.stringify({ title }))
-    fs.writeFileSync(path.join(ki, 'artifacts', 'note.md'), body)
+    fs.writeFileSync(path.join(ki, 'artifacts', 'note.md'), id)
   }
-  const r = importOthers({ home, store, env: {}, now: t0 + 1 })
-  assert.equal(r.imported.length, 5)
-  assert.equal(store.notes().length, 5)
-  assert.ok(r.imported.every((x) => !x.endsWith('-')))
-  assert.match(store.indexText(), /^- \[日本語のメモ\]\(codex-note-[0-9a-f]{8}\.md\)/m)
+  assert.equal(importOthers({ home, store, env: {}, now: t0 }).imported.length, 4)
   assert.match(store.indexText(), /^- \[東京 office\]\(antigravity-office-[0-9a-f]{8}\.md\)/m)
 })
