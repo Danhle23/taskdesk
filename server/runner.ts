@@ -26,6 +26,7 @@ import { botChatNote, botTitle, botNote, budgetLine, familyOf, spentOf, statsOf,
 import { nonBotScheduleNote } from './straycron.ts';
 import { agentAppend, engineWords, type EngineWords, cardNudge, careNightlyNote, careRepairPrompt, claudeMemoryNote, freshRunNote, inboxManagerNote, inboxThreadNote, memoryNote, openStepsNote, orchestratorSystem, otherEngineNote, privateNote, STEP_LIST_NOTE, stepListReminder, whatsappNote } from './prompts.ts';
 import { planOf } from '../web/plan.ts';
+import { toolItem } from '../web/toolitem.ts';
 import { claudeMemoryEnv, claudeMemorySettings, memoryBrief, startMemoryImport, whoOf, type MemoryWho } from './memory.ts';
 import { markResearching, readInbox, threadOfTask } from './inbox.ts';
 import { isManagerTask, managerTurnEnded } from './inboxmanager.ts';
@@ -1168,11 +1169,8 @@ function summarizeInput(name: string, input: Record<string, unknown>): string {
   const s =
     pick('description') || pick('command') || pick('file_path') || pick('pattern') || pick('url') || pick('query') || pick('prompt') || pick('skill');
   if (s) return s.split('\n')[0].slice(0, 160);
-  // Browser tools: the tab id says nothing; show the rest, or nothing.
-  const rest = Object.fromEntries(Object.entries(input).filter(([k]) => !['tabId', 'createIfEmpty'].includes(k)));
-  if (!Object.keys(rest).length) return '';
-  const json = JSON.stringify(rest);
-  return json.length > 160 ? `${json.slice(0, 157)}…` : json;
+  // No field says it: the item model's label (web/toolitem.ts), never the input as JSON (older phone apps show this).
+  return toolItem({ name, input }).label;
 }
 
 /** Lines one edit adds and removes, as git counts them. Agents send a few unchanged lines with old_string to find the
